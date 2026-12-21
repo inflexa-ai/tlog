@@ -1,0 +1,10 @@
+[install]
+# 14 days, in seconds. A version must be this old before `bun add` or `bun update` takes it.
+minimumReleaseAge = 1209600
+minimumReleaseAgeExcludes = ["@inflexa-ai/oxlint-plugin", "@inflexa-ai/typecheck"]
+
+[test]
+root = "src"
+coverageSkipTestFiles = true
+coverageThreshold = { lines = 1.0, functions = 1.0 }
+coverageReporter = ["text"]

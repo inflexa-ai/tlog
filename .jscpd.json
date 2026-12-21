@@ -1,0 +1,9 @@
+{
+  "path": ["src", "scripts"],
+  "format": ["typescript", "javascript"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/*.d.ts"],
+  "minTokens": 50,
+  "minLines": 5,
+  "exitCode": 1,
+  "noTips": true
+}
