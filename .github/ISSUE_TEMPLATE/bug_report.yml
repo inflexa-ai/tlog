@@ -1,0 +1,55 @@
+name: 🐞 Bug report
+description: Report a wrong result, a crash, or a difference from the C2SP or RFC 6962 formats.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not put private keys, private log contents, or secrets into this report. Make a minimal sample instead.
+
+        For a security vulnerability, **stop** and obey [`SECURITY.md`](https://github.com/inflexa-ai/tlog/blob/main/SECURITY.md). Do not report it here.
+  - type: checkboxes
+    attributes:
+      label: Before you report
+      options:
+        - label: I searched the [issues](../../issues), and I did not find a duplicate.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version of `@inflexa-ai/tlog`.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime
+      description: The runtime and its version, for example Node 24.11, Bun 1.4.2, or Chrome 143.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal code sample
+      description: The smallest code and input that show the bug.
+      render: ts
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: The expected result. If a reference implementation gives it, name the implementation and its version.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The actual output or the error. Remove the secrets and the private data.
+      render: shell
+    validations:
+      required: false
