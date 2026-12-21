@@ -1,0 +1,58 @@
+name: Scorecard
+
+# Runs OpenSSF Scorecard and publishes the result to the public OpenSSF API that backs the README badge. The repository
+# is public, and the API stores the score, not the source.
+#
+# This job holds `id-token: write` (publish_results) and `security-events: write` (the SARIF upload), the only write
+# permissions outside the release.
+on:
+  # Scorecard publishes only from the default branch, and fork pull requests get no OIDC token.
+  push:
+    branches: [main]
+  branch_protection_rule:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: true
+
+jobs:
+  analysis:
+    name: analysis
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Without `repo_token`, the Branch-Protection check sees only part of the rulesets and scores lower. A PAT would
+      # fix the score, but a long-lived secret in the repository is a worse posture than the score reports.
+      - name: Run analysis
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SARIF file
+          path: results.sarif
+          retention-days: 5
+
+      - name: Upload to code-scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif
