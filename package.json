@@ -1,0 +1,56 @@
+{
+  "name": "@inflexa-ai/tlog",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Transparency-log formats for TypeScript: RFC 6962 Merkle tree proofs and the C2SP signed-note, checkpoint, tiles, and proof formats.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/inflexa-ai/tlog.git"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "format": "oxfmt src scripts oxlint.config.ts typecheck.config.ts",
+    "format:check": "oxfmt --check src scripts oxlint.config.ts typecheck.config.ts",
+    "lint": "oxlint && directive-guard && jscpd",
+    "typecheck": "inflexa-typecheck",
+    "test": "bun test --coverage",
+    "smoke": "node scripts/smoke.mjs",
+    "browser": "node scripts/browser.mjs",
+    "mutation": "stryker run"
+  },
+  "devDependencies": {
+    "@inflexa-ai/oxlint-plugin": "0.10.3",
+    "@inflexa-ai/typecheck": "0.10.3",
+    "@stryker-mutator/core": "10.1.1",
+    "@types/bun": "1.4.2",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "fast-check": "4.11.0",
+    "jscpd": "5.4.3",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.85.0",
+    "oxlint-tsgolint": "7.0.2003",
+    "playwright": "1.65.2",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}

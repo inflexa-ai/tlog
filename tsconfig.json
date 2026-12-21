@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["bun"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    // Node runs `src/index.ts` with type stripping in the smoke test, which refuses syntax that emits code.
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    // A relative import names the source file, `./note.ts`. The compiler writes `./note.js` into `dist/`.
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": true
+  },
+  "include": ["src", "oxlint.config.ts", "typecheck.config.ts"]
+}
