@@ -24,8 +24,9 @@ bun run lint            # oxlint, directive-guard, jscpd
 bun run typecheck       # inflexa-typecheck over tsconfig.json
 bun run test            # bun test with the 100% line and function coverage gate
 bun run build           # tsc (TypeScript 7) to dist/
-bun run smoke           # dist/ in Node, and no node: specifier in dist/
-bun run browser         # dist/ in Chromium (bunx playwright install chromium, one time)
+bun run smoke           # the Go vectors on dist/ in Node, and no node: specifier in dist/
+bun run browser         # the Go vectors on dist/ in Chromium (bunx playwright install chromium, one time)
+bun run interop         # the Go vectors: Go makes the same file, and Go reads what dist/ writes (needs Go)
 bun run mutation        # StrykerJS, break threshold 100
 ```
 
@@ -36,6 +37,8 @@ After a change, run each of them. CI runs the same commands (`.github/workflows/
 - A test goes in the `test/` folder beside the code that it tests (`@inflexa-ai/test-placement`).
 - `src/test/index.test.ts` holds the exact list of the public names. Change it when you change `src/index.ts`.
 - `src/test/modules.test.ts` imports each module of `src/`, because Bun reports coverage only for loaded files.
+- `interop/` is a Go module. `go -C interop run . vectors > src/test/vectors.json` makes the vectors. Do not edit that file by hand.
+- `src/test/vectors.ts` runs in Bun, in Node, and in a page. Thus it uses Web APIs only.
 - The mutation test fails on each surviving mutant. Add a test that kills it. For an equivalent mutant, write `// Stryker disable next-line <mutator>: <reason>`.
 - Use `fast-check` for property tests. Seed each random source.
 

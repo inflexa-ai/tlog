@@ -1,43 +1,42 @@
-// Loads the built package as an ES module in headless Chromium. The page origin is fake: `page.route` answers each
-// request from `dist/`, because Chromium refuses a module import from `file://`.
-import { readFile } from "node:fs/promises";
-
-import { chromium } from "playwright";
-
+// Loads the built package in headless Chromium, and runs the Go vectors there.
 import { sourceNames, sameNames } from "./names.mjs";
+import { withChromium } from "./page.mjs";
 
-const origin = "http://tlog.test";
-const dist = new URL("../dist/", import.meta.url);
-const failures = [];
+const source = await sourceNames();
+const found = [];
 
-const browser = await chromium.launch();
-try {
-    const page = await browser.newPage();
-    page.on("pageerror", (error) => failures.push(`page error: ${error.message}`));
-    page.on("requestfailed", (request) => failures.push(`request failed: ${request.url()} ${request.failure()?.errorText ?? ""}`));
-    await page.route(`${origin}/**`, async (route) => {
-        const { pathname } = new URL(route.request().url());
-        if (pathname === "/") {
-            await route.fulfill({ contentType: "text/html", body: "<!doctype html><title>tlog</title>" });
-            return;
-        }
-        const body = await readFile(new URL(`.${pathname}`, dist)).catch(() => undefined);
-        await (body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ contentType: "text/javascript", body }));
+const { version, failures } = await withChromium(async (open) => {
+    // WebCrypto has no `subtle` on a page that is not a secure context, thus the vectors need an https origin.
+    const secure = await open("https://tlog.test");
+    const { names, failed } = await secure.evaluate(async () => {
+        const [tlog, { vectorCases }, { failedVectors }] = await Promise.all([
+            import("/dist/index.js"),
+            import("/src/test/vectors.ts"),
+            import("/scripts/vectors.mjs"),
+        ]);
+        const vectors = await (await fetch("/src/test/vectors.json")).json();
+        return { names: Object.keys(tlog).sort(), failed: await failedVectors(tlog, vectorCases, vectors) };
     });
-    await page.goto(`${origin}/`);
-    const built = await page
-        .evaluate(async () => Object.keys(await import("/index.js")).sort())
-        .catch((error) => {
-            failures.push(`import failed: ${error.message}`);
-            return [];
-        });
-    failures.push(...sameNames(`Chromium ${browser.version()}`, built, await sourceNames()));
-} finally {
-    await browser.close();
-}
+    found.push(...sameNames("Chromium", names, source), ...failed);
 
-if (failures.length > 0) {
-    console.error(`browser: ${failures.join("\n")}`);
+    const plain = await open("http://tlog.test");
+    const answers = await plain.evaluate(async () => {
+        const tlog = await import("/dist/index.js");
+        const { checkpoints, vkey } = await (await fetch("/src/test/vectors.json")).json();
+        const answerOf = (opts) =>
+            tlog.openCheckpoint(checkpoints[0].note, [tlog.parseVkey(vkey)], opts).then(
+                ({ origin }) => origin,
+                (error) => error.code,
+            );
+        return [globalThis.isSecureContext, await answerOf({}), await answerOf({ ed25519: "webcrypto" })];
+    });
+    const expected = [false, "example.com/log", "ED25519_UNSUPPORTED"];
+    if (JSON.stringify(answers) !== JSON.stringify(expected)) found.push(`a page with no WebCrypto Ed25519 gives ${JSON.stringify(answers)}`);
+});
+
+const all = [...failures, ...found];
+if (all.length > 0) {
+    console.error(`browser: ${all.join("\n")}`);
     process.exit(1);
 }
-console.log(`browser: dist/ loads in Chromium ${browser.version()}`);
+console.log(`browser: dist/ passes the Go vectors in Chromium ${version}, and opens a note on a page with no WebCrypto Ed25519`);
