@@ -54,7 +54,7 @@ This repository uses the [Developer Certificate of Origin](https://developercert
 git commit -s
 ```
 
-The `-s` flag adds a `Signed-off-by: Your Name <your@email>` line to the commit message. CI does a check of each commit for this line. If you forget the sign-off, run `git commit --amend -s`, or rebase to sign off more than one commit.
+The `-s` flag adds a `Signed-off-by: Your Name <your@email>` line to the commit message. CI does a check of each commit for this line. CI also refuses a commit with a `Signed-off-by` line of an AI agent. If you forget the sign-off, run `git commit --amend -s`, or rebase to sign off more than one commit.
 
 Your contributions use the license of the repository, [LICENSE](./LICENSE). Use a name and an email address that you agree to show in the public history.
 
