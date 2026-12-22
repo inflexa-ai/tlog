@@ -2,5 +2,7 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 160,
   "tabWidth": 4,
-  "sortPackageJson": false
+  "sortPackageJson": false,
+  // interop/ writes this file, and CI compares its bytes.
+  "ignorePatterns": ["src/test/vectors.json"]
 }
