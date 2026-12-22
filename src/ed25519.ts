@@ -5,10 +5,15 @@ export type Ed25519Opts = {
     ed25519?: "auto" | "webcrypto" | "noble";
 };
 
+// Some versions of `@types/node` have no global type `CryptoKey` or `CryptoKeyPair`. A declaration file that names one
+// does not compile in a Node project without the `dom` library.
+export type WebCryptoKey = Awaited<ReturnType<typeof crypto.subtle.importKey>>;
+export type WebCryptoKeyPair = { privateKey: WebCryptoKey; publicKey: WebCryptoKey };
+
 export const SIGNATURE_SIZE = 64;
 
 /** The key, or `undefined` when WebCrypto has no Ed25519. A page that is not a secure context has no `subtle`. */
-async function importKey(publicKey: Uint8Array): Promise<CryptoKey | undefined> {
+async function importKey(publicKey: Uint8Array): Promise<WebCryptoKey | undefined> {
     if (!("subtle" in crypto)) return undefined;
     try {
         // Stryker disable next-line BooleanLiteral: nothing exports the key, so its `extractable` flag has no effect
@@ -37,6 +42,6 @@ export async function verifyEd25519(
     return ed25519.verify(signature, message, publicKey, { zip215: false });
 }
 
-export async function signEd25519(privateKey: CryptoKey, message: Uint8Array): Promise<Uint8Array> {
+export async function signEd25519(privateKey: WebCryptoKey, message: Uint8Array): Promise<Uint8Array> {
     return new Uint8Array(await crypto.subtle.sign("Ed25519", privateKey, new Uint8Array(message)));
 }
