@@ -101,7 +101,7 @@ A pull request that changes the source, the tests, or the mutation setup SHALL f
 - **THEN** the mutation job is skipped and its check reports success
 
 ### Requirement: The built package loads in Node
-A pull request SHALL fail when the built package, resolved through its own `exports` map under Node, does not load, or exports a different set of names than the source barrel.
+A pull request SHALL fail when the built package, resolved through its own `exports` map under Node, does not load, exports a different set of names than the source barrel, or fails a reference vector with WebCrypto or with `@noble/curves`.
 
 #### Scenario: Broken specifier in dist
 - **WHEN** the build emits an import that Node cannot resolve
@@ -111,6 +111,10 @@ A pull request SHALL fail when the built package, resolved through its own `expo
 - **WHEN** the built entry exports a set of names different from `src/index.ts`
 - **THEN** the distribution job fails and prints both sets
 
+#### Scenario: Failed vector in Node
+- **WHEN** the built package gives a different result than a reference vector under Node
+- **THEN** the distribution job fails and names the vector
+
 ### Requirement: The built package has no Node built-in specifier
 A pull request SHALL fail when any JavaScript file of `dist/` holds a `node:` specifier.
 
@@ -119,11 +123,15 @@ A pull request SHALL fail when any JavaScript file of `dist/` holds a `node:` sp
 - **THEN** the distribution job fails and names the file
 
 ### Requirement: The built package loads in Chromium
-A pull request SHALL fail when the built entry does not load as an ES module in headless Chromium, or exports a different set of names than the source barrel.
+A pull request SHALL fail when the built entry does not load as an ES module in headless Chromium, exports a different set of names than the source barrel, or fails a reference vector with WebCrypto or with `@noble/curves`. The page SHALL resolve only the runtime dependencies of `package.json`.
 
 #### Scenario: Browser load failure
 - **WHEN** the built entry imports a module that a browser cannot resolve
 - **THEN** the distribution job fails at the browser step with the page error
+
+#### Scenario: Failed vector in Chromium
+- **WHEN** the built package gives a different result than a reference vector in the page
+- **THEN** the distribution job fails and names the vector
 
 ### Requirement: Workflow hygiene gate
 A pull request SHALL fail when a workflow breaks actionlint or a zizmor audit, and each `uses:` reference SHALL be pinned to a full commit SHA.
@@ -145,3 +153,14 @@ A pull request SHALL fail when a commit has no `Signed-off-by` trailer that matc
 #### Scenario: Unsigned commit
 - **WHEN** a pull request holds a commit without a sign-off
 - **THEN** the DCO check fails
+
+### Requirement: Go vectors
+A pull request SHALL fail when the committed reference vectors differ from what the Go libraries at the pinned versions make, or when a Go library refuses a note or a proof file that the package writes.
+
+#### Scenario: Changed vector
+- **WHEN** a pull request changes a committed vector so that it differs from the Go output
+- **THEN** the job of the Go vectors fails
+
+#### Scenario: Refused output
+- **WHEN** a change makes the package write a note that Go does not verify
+- **THEN** the job of the Go vectors fails
