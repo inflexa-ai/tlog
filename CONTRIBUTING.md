@@ -39,6 +39,13 @@ bun run mutation       # StrykerJS
 
 The mutation test fails when a mutant survives. Add a test that kills the mutant. If the mutant is equivalent to the original code, put `// Stryker disable next-line <mutator>: <reason>` on the line before it, and give the reason.
 
+## Dependency overrides
+
+The `overrides` of `package.json` hold `minimatch` and `qs` at versions without a known vulnerability. `@stryker-mutator/core` still asks for older versions. In each pull request that updates `@stryker-mutator/core`, remove an override when the install gets a fixed version without the override:
+
+- `minimatch`: 11.0.8 or later.
+- `qs`: 6.16.1 or later, through `typed-rest-client`.
+
 ## Developer Certificate of Origin
 
 This repository uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO) version 1.1. The DCO is a statement that you have the right to submit your contribution under the license of the repository. To agree to it, sign off each commit:
