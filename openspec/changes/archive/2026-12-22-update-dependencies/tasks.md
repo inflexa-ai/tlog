@@ -6,4 +6,4 @@
 - [x] 4. Update `KineticCafe/actions-dco`, and correct the key of the bot policy. Run the pinned action on a commit of each DCO scenario.
 - [x] 5. Add the Dependabot entry for `interop/`.
 - [x] 6. Make sure that an OSV scan of the lockfiles gives no finding.
-- [ ] 7. Make sure that the mutation job finds the same files and mutants as before, and gives 100.
+- [x] 7. Make sure that the mutation job finds the same files and mutants as before, and gives 100.
