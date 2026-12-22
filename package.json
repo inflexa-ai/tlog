@@ -34,7 +34,8 @@
     "smoke": "node scripts/smoke.mjs",
     "browser": "node scripts/browser.mjs",
     "interop": "go -C interop run . vectors | diff - src/test/vectors.json && node scripts/interop.mjs | go -C interop run . check",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "bench": "node --no-warnings scripts/bench.mjs"
   },
   "devDependencies": {
     "@inflexa-ai/oxlint-plugin": "0.10.3",

@@ -28,6 +28,7 @@ bun run smoke           # the Go vectors on dist/ in Node, and no node: specifie
 bun run browser         # the Go vectors on dist/ in Chromium (bunx playwright install chromium, one time)
 bun run interop         # the Go vectors: Go makes the same file, and Go reads what dist/ writes (needs Go)
 bun run mutation        # StrykerJS, break threshold 100
+bun run bench <folder>  # the ratios to Go for Node, Bun, and Chromium, and a flame graph of each case (not a gate)
 ```
 
 After a change, run each of them. CI runs the same commands (`.github/workflows/ci.yml`).
