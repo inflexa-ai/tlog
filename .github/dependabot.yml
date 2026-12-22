@@ -25,3 +25,18 @@ updates:
         update-types:
           - "minor"
           - "patch"
+  - package-ecosystem: "gomod"
+    directory: "/interop"
+    schedule:
+      interval: "weekly"
+    # The default is the direct modules only, and `golang.org/x/crypto` is indirect.
+    allow:
+      - dependency-type: "all"
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
