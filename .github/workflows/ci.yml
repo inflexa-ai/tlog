@@ -71,6 +71,27 @@ jobs:
       - run: bunx playwright install --with-deps chromium
       - run: bun run browser
 
+  interop:
+    name: Go vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: interop/go.mod
+          cache: false
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bun run interop
+
   changes:
     name: Find the changes for the mutation test
     runs-on: ubuntu-latest
@@ -148,7 +169,7 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
-      # The default scope is `runtime` only, and each dependency of this package is a dev dependency.
+      # The default scope is `runtime` only, and most dependencies of this package are dev dependencies.
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-scopes: runtime, development, unknown

@@ -11,7 +11,7 @@ The [Code of Conduct](./CODE_OF_CONDUCT.md) applies to each person who takes par
 
 ## Set up
 
-Install the Bun version that `.bun-version` names and the Node version that `.node-version` names. Then install the dependencies:
+Install the Bun version that `.bun-version` names and the Node version that `.node-version` names. The Go vectors also need Go. Then install the dependencies:
 
 ```sh
 bun install --frozen-lockfile
@@ -33,6 +33,7 @@ bun run test           # bun test, with 100% line and function coverage
 bun run build          # dist/
 bun run smoke          # dist/ in Node
 bun run browser        # dist/ in Chromium (run `bunx playwright install chromium` one time)
+bun run interop        # the Go vectors (needs the Go version of `interop/go.mod`)
 bun run mutation       # StrykerJS
 ```
 
