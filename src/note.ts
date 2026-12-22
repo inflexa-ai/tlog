@@ -1,4 +1,4 @@
-import { type Ed25519Opts, SIGNATURE_SIZE, signEd25519, verifyEd25519 } from "./ed25519.ts";
+import { type Ed25519Opts, SIGNATURE_SIZE, signEd25519, verifyEd25519, type WebCryptoKeyPair } from "./ed25519.ts";
 import { decodeBase64, encodeBase64, encodeUtf8, isNoteText, readUint32, writeUint32 } from "./encoding.ts";
 import { TlogError } from "./error.ts";
 import { ED25519, isKeyName, typeOf, vkey, type Vkey } from "./vkey.ts";
@@ -28,7 +28,7 @@ const MAX_SIGNATURES = 100;
 
 const malformed = (reason: string): TlogError => new TlogError("NOTE_MALFORMED", reason);
 
-export async function ed25519Signer(name: string, keys: CryptoKeyPair): Promise<NoteSigner> {
+export async function ed25519Signer(name: string, keys: WebCryptoKeyPair): Promise<NoteSigner> {
     if (keys.publicKey.algorithm.name !== "Ed25519") throw new TlogError("KEY_UNSUPPORTED", "the key pair is not an Ed25519 key pair");
     const { publicKey } = vkey(name, new Uint8Array(await crypto.subtle.exportKey("raw", keys.publicKey)));
     return { name, publicKey, sign: async (msg) => signEd25519(keys.privateKey, msg) };
