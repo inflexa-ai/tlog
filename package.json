@@ -1,7 +1,6 @@
 {
   "name": "@inflexa-ai/tlog",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Transparency-log formats for TypeScript: RFC 6962 Merkle tree proofs and the C2SP signed-note, checkpoint, tiles, and proof formats.",
   "license": "Apache-2.0",
   "type": "module",
